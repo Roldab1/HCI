@@ -299,6 +299,53 @@
         .toggle-switch.on::after { left: 22px; }
 
         /* =========================================
+           NEW SCREENS: PHRASES, OFFLINE MAPS, SETTINGS
+           ========================================= */
+
+        /* Audio Phrases */
+        .phrase-card {
+            background: white; border-radius: var(--border-radius-md); padding: 15px;
+            margin: 0 20px 10px; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center;
+        }
+        .phrase-text h4 { font-size: 14px; color: var(--primary-dark); font-weight: 600; margin-bottom: 2px; }
+        .phrase-text p { font-size: 12px; color: var(--text-gray); font-style: italic; }
+        .play-btn {
+            width: 40px; height: 40px; border-radius: 50%; background: #f0f4f8; border: none;
+            display: flex; justify-content: center; align-items: center; cursor: pointer; color: var(--primary-dark);
+            transition: background 0.2s;
+        }
+        .play-btn:active { background: var(--primary-yellow); }
+        .play-btn svg { width: 18px; height: 18px; fill: currentColor; }
+        .language-badge {
+            display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px;
+            border-radius: 10px; margin-bottom: 5px; background: #eef2f5; color: var(--text-gray);
+        }
+        .language-badge.tg { background: #f0f8ff; color: var(--alert-blue); }
+
+        /* Offline Maps */
+        .map-download-card {
+            background: white; border-radius: var(--border-radius-md); padding: 15px;
+            margin: 0 20px 10px; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center;
+        }
+        .map-info h4 { font-size: 14px; color: var(--primary-dark); font-weight: 600; margin-bottom: 2px; }
+        .map-info p { font-size: 11px; color: var(--text-gray); }
+        .dl-btn {
+            padding: 8px 12px; border-radius: 8px; border: 1px solid var(--primary-yellow);
+            background: transparent; color: var(--primary-dark); font-size: 12px; font-weight: 600; cursor: pointer;
+            transition: all 0.2s; display: flex; align-items: center; gap: 5px;
+        }
+        .dl-btn.downloaded { border-color: var(--success-green); color: var(--success-green); background: #e6f4ea; pointer-events: none; }
+        
+        .storage-bar-container { margin: 10px 20px 20px; background: white; padding: 15px; border-radius: var(--border-radius-md); box-shadow: var(--shadow); }
+        .storage-text { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-gray); margin-bottom: 8px; }
+        .storage-bar { height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
+        .storage-fill { height: 100%; background: var(--primary-yellow); width: 45%; border-radius: 4px; }
+
+        /* Settings */
+        .settings-group { margin-bottom: 25px; }
+        .settings-group-title { font-size: 12px; font-weight: 700; color: var(--text-gray); text-transform: uppercase; margin: 0 20px 10px; letter-spacing: 1px; }
+        
+        /* =========================================
            MODALS & TOASTS
            ========================================= */
         .modal-overlay {
@@ -354,13 +401,13 @@
                 <div class="menu-item" onclick="closeSidebar(); goTo('screen-profile');">
                     <span class="icon">👤</span> My Profile
                 </div>
-                <div class="menu-item" onclick="showToast('Offline Maps Downloaded'); closeSidebar();">
+                <div class="menu-item" onclick="closeSidebar(); goTo('screen-offline');">
                     <span class="icon">📥</span> Offline Maps & Cache
                 </div>
-                <div class="menu-item" onclick="showToast('Audio Phrases Library'); closeSidebar();">
+                <div class="menu-item" onclick="closeSidebar(); goTo('screen-phrases');">
                     <span class="icon">🔊</span> Audio Phrases
                 </div>
-                <div class="menu-item" onclick="showToast('Settings opened'); closeSidebar();">
+                <div class="menu-item" onclick="closeSidebar(); goTo('screen-settings');">
                     <span class="icon">⚙️</span> Settings
                 </div>
                 <div class="menu-item" onclick="logout();">
@@ -427,7 +474,7 @@
         </div>
 
         <!-- ==============================================
-             SCREEN 2: LAUNCHER (PROFILE SELECT) - NOW THE STARTING SCREEN
+             SCREEN 2: LAUNCHER (PROFILE SELECT)
              ============================================== -->
         <div id="screen-launcher" class="screen active">
             <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
@@ -465,7 +512,7 @@
         </div>
 
         <!-- ==============================================
-             SCREEN 3: HOME (Removed top right profile icon)
+             SCREEN 3: HOME
              ============================================== -->
         <div id="screen-home" class="screen with-nav">
             <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
@@ -475,7 +522,6 @@
                 <div class="header-icon"></div> <!-- Empty for spacing -->
             </div>
 
-            <!-- Search -->
             <div class="search-container" onclick="goTo('screen-routes')">
                 <div class="search-bar">
                     <span>🔍</span>
@@ -483,7 +529,6 @@
                 </div>
             </div>
 
-            <!-- Categories -->
             <div class="section-title">Browse Categories</div>
             <div class="categories">
                 <div class="category-pill active" onclick="goTo('screen-routes')">Historical</div>
@@ -492,7 +537,6 @@
                 <div class="category-pill" onclick="goTo('screen-routes')">Port</div>
             </div>
 
-            <!-- Community Alerts -->
             <div class="alert-card">
                 <span>⚠️</span> Colon St: Heavy Traffic
             </div>
@@ -500,7 +544,6 @@
                 <span>🌊</span> Downtown: Flood Advisory
             </div>
 
-            <!-- Popular -->
             <div class="section-title">Popular Destinations</div>
             <div class="dest-card" onclick="goTo('screen-routes')">
                 <div class="dest-icon">✝️</div>
@@ -575,7 +618,6 @@
                 <div class="map-marker-end"></div>
             </div>
 
-            <!-- Floating Audio Buttons -->
             <div class="fab-container">
                 <button class="fab fab-para" onclick="playAudio('Para po!')">
                     <span>🛑</span><span>PARA</span>
@@ -684,6 +726,249 @@
         </div>
 
         <!-- ==============================================
+             NEW SCREEN 8: AUDIO PHRASES
+             ============================================== -->
+        <div id="screen-phrases" class="screen">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="header">
+                <div class="header-icon" onclick="goTo('screen-home')">←</div>
+                <div class="header-title">Audio Phrases</div>
+                <div class="header-icon"></div>
+            </div>
+
+            <div style="padding: 0 20px 10px;">
+                <p style="font-size: 12px; color: var(--text-gray);">Tap the play button to instantly play these phrases for the driver or conductor.</p>
+            </div>
+
+            <!-- Cebuano -->
+            <div class="section-title" style="padding-bottom: 5px;">Cebuano (Bisaya)</div>
+            
+            <div class="phrase-card">
+                <div class="phrase-text">
+                    <span class="language-badge">Stop</span>
+                    <h4>"Para!" / "Para lang!"</h4>
+                    <p>"Stop!" / "Just stop here!"</p>
+                </div>
+                <button class="play-btn" onclick="playAudio('Para!')">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+
+            <div class="phrase-card">
+                <div class="phrase-text">
+                    <span class="language-badge">Here</span>
+                    <h4>"Diri lang!" / "Dinha lang!"</h4>
+                    <p>"Right here!" / "Right there!"</p>
+                </div>
+                <button class="play-btn" onclick="playAudio('Diri lang!')">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+
+            <div class="phrase-card">
+                <div class="phrase-text">
+                    <span class="language-badge">At the stop</span>
+                    <h4>"Lugar lang!"</h4>
+                    <p>"At the spot/stop!"</p>
+                </div>
+                <button class="play-btn" onclick="playAudio('Lugar lang!')">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+
+            <div class="phrase-card">
+                <div class="phrase-text">
+                    <span class="language-badge">Fare</span>
+                    <h4>"Bayad!"</h4>
+                    <p>"Fare!" (shouted when passing payment)</p>
+                </div>
+                <button class="play-btn" onclick="playAudio('Bayad!')">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+
+            <!-- Tagalog -->
+            <div class="section-title" style="padding-bottom: 5px;">Tagalog (Filipino)</div>
+
+            <div class="phrase-card">
+                <div class="phrase-text">
+                    <span class="language-badge tg">Stop</span>
+                    <h4>"Para po!"</h4>
+                    <p>"Stop please!" (polite)</p>
+                </div>
+                <button class="play-btn" onclick="playAudio('Para po!')">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+
+            <div class="phrase-card">
+                <div class="phrase-text">
+                    <span class="language-badge tg">Here</span>
+                    <h4>"Dito lang po!"</h4>
+                    <p>"Just here please!"</p>
+                </div>
+                <button class="play-btn" onclick="playAudio('Dito lang po!')">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+
+            <div class="phrase-card">
+                <div class="phrase-text">
+                    <span class="language-badge tg">Side</span>
+                    <h4>"Sa tabi lang po!"</h4>
+                    <p>"Just on the side please!"</p>
+                </div>
+                <button class="play-btn" onclick="playAudio('Sa tabi lang po!')">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+
+            <div class="phrase-card">
+                <div class="phrase-text">
+                    <span class="language-badge tg">Fare</span>
+                    <h4>"Bayad po!" / "Paabot naman po."</h4>
+                    <p>"Fare please!" / "Please pass this forward."</p>
+                </div>
+                <button class="play-btn" onclick="playAudio('Bayad po!')">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+            <div style="height: 20px;"></div>
+        </div>
+
+        <!-- ==============================================
+             NEW SCREEN 9: OFFLINE MAPS
+             ============================================== -->
+        <div id="screen-offline" class="screen">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="header">
+                <div class="header-icon" onclick="goTo('screen-home')">←</div>
+                <div class="header-title">Offline Maps</div>
+                <div class="header-icon"></div>
+            </div>
+
+            <div style="padding: 0 20px 10px;">
+                <p style="font-size: 12px; color: var(--text-gray);">Download route maps and vehicle codes to navigate without internet.</p>
+            </div>
+
+            <div class="storage-bar-container">
+                <div class="storage-text">
+                    <span>Storage Used</span>
+                    <span>45 MB / 100 MB</span>
+                </div>
+                <div class="storage-bar">
+                    <div class="storage-fill"></div>
+                </div>
+            </div>
+
+            <div class="section-title" style="padding-top: 0;">Available Packages</div>
+
+            <div class="map-download-card">
+                <div class="map-info">
+                    <h4>Cebu City Center</h4>
+                    <p>Includes Colon, Carbon, & Downtown routes (25 MB)</p>
+                </div>
+                <button class="dl-btn downloaded">
+                    <svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> 
+                    Saved
+                </button>
+            </div>
+
+            <div class="map-download-card">
+                <div class="map-info">
+                    <h4>Lahug - IT Park</h4>
+                    <p>Includes 04L, 17B, & 13C routes (20 MB)</p>
+                </div>
+                <button class="dl-btn downloaded">
+                    <svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> 
+                    Saved
+                </button>
+            </div>
+
+            <div class="map-download-card">
+                <div class="map-info">
+                    <h4>Mactan Island</h4>
+                    <p>Includes Airport & Resort routes (30 MB)</p>
+                </div>
+                <button class="dl-btn" onclick="simulateDownload(this)">
+                    <svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> 
+                    Download
+                </button>
+            </div>
+            
+            <div class="map-download-card">
+                <div class="map-info">
+                    <h4>Talisay - Minglanilla</h4>
+                    <p>Southbound routes & terminals (15 MB)</p>
+                </div>
+                <button class="dl-btn" onclick="simulateDownload(this)">
+                    <svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> 
+                    Download
+                </button>
+            </div>
+            <div style="height: 20px;"></div>
+        </div>
+
+        <!-- ==============================================
+             NEW SCREEN 10: SETTINGS
+             ============================================== -->
+        <div id="screen-settings" class="screen">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="header">
+                <div class="header-icon" onclick="goTo('screen-home')">←</div>
+                <div class="header-title">Settings</div>
+                <div class="header-icon"></div>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-group-title">Preferences</div>
+                <div class="settings-list" style="padding: 0 20px;">
+                    <div class="setting-item">
+                        <span>Push Notifications</span>
+                        <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
+                    </div>
+                    <div class="setting-item">
+                        <span>Location Services (GPS)</span>
+                        <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
+                    </div>
+                    <div class="setting-item" onclick="showToast('Language set to English')">
+                        <span>App Language</span>
+                        <span style="font-size: 13px; color: var(--text-gray);">English ></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-group-title">Account & Security</div>
+                <div class="settings-list" style="padding: 0 20px;">
+                    <div class="setting-item" onclick="showToast('Opening Change Password...')">
+                        <span>Change Password</span>
+                        <span style="color: var(--text-light);">></span>
+                    </div>
+                    <div class="setting-item" onclick="showToast('Opening Linked Accounts...')">
+                        <span>Linked Accounts</span>
+                        <span style="color: var(--text-light);">></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-group-title">App Info</div>
+                <div class="settings-list" style="padding: 0 20px;">
+                    <div class="setting-item" onclick="showToast('Clearing temporary files...')">
+                        <span>Clear Cache</span>
+                        <span style="font-size: 13px; color: var(--text-gray);">12 MB</span>
+                    </div>
+                    <div class="setting-item" onclick="showToast('Lakbai Cebu v1.0.0')">
+                        <span>About Lakbai Cebu</span>
+                        <span style="color: var(--text-light);">></span>
+                    </div>
+                </div>
+            </div>
+            <div style="height: 20px;"></div>
+        </div>
+
+        <!-- ==============================================
              BOTTOM NAVIGATION BAR
              ============================================== -->
         <div class="bottom-nav" id="bottomNav" style="display: none;">
@@ -786,7 +1071,7 @@
             document.getElementById('sidebarOverlay').classList.remove('active');
         }
 
-        // --- Modal Logic --- asd
+        // --- Modal Logic ---
         function openFareModal() {
             document.getElementById('fareModal').classList.add('active');
         }
@@ -809,7 +1094,7 @@
         }
 
         function playAudio(text) {
-            showToast(`Playing audio: "${text}"`);
+            showToast(`🔊 Playing audio: "${text}"`);
         }
 
         // --- Reporting Logic ---
@@ -823,15 +1108,29 @@
             setTimeout(() => { goTo('screen-home'); }, 2000);
         }
 
-        // --- Profile Logic ---
+        // --- Profile & Settings Logic ---
         function toggleOfflineMode(element) {
             const toggle = document.getElementById('offline-toggle');
             toggle.classList.toggle('on');
             if(toggle.classList.contains('on')) {
-                showToast('Offline maps cached locally');
+                showToast('Offline mode enabled');
             } else {
                 showToast('Offline mode disabled');
             }
+        }
+
+        // --- Simulate Offline Map Download ---
+        function simulateDownload(btn) {
+            btn.innerHTML = 'Downloading...';
+            btn.style.opacity = '0.7';
+            btn.style.pointerEvents = 'none';
+            
+            setTimeout(() => {
+                btn.innerHTML = `<svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Saved`;
+                btn.classList.add('downloaded');
+                btn.style.opacity = '1';
+                showToast('Map package downloaded successfully');
+            }, 2000);
         }
 
         // --- Auth Logic ---
