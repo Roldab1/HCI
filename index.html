@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lakbai Cebu - Complete App UI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           DESIGN SYSTEM & VARIABLES
+           ========================================= */
+        :root {
+            --bg-base: #f8f6f0;
+            --bg-gradient: linear-gradient(180deg, #fdf3d8 0%, #e2e8df 100%);
+            --primary-dark: #0f2942;
+            --primary-yellow: #ffb703;
+            --primary-yellow-hover: #e6a500;
+            --text-gray: #5a6b7c;
+            --text-light: #8fa0b0;
+            --card-bg: #ffffff;
+            --alert-red: #d9534f;
+            --alert-blue: #0275d8;
+            --success-green: #1e8e3e;
+            --border-radius-lg: 24px;
+            --border-radius-md: 16px;
+            --border-radius-sm: 12px;
+            --shadow: 0 4px 15px rgba(15, 41, 66, 0.08);
+            --shadow-hover: 0 8px 25px rgba(15, 41, 66, 0.12);
+            --font-main: 'Poppins', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); -webkit-tap-highlight-color: transparent; }
+        input, button, textarea, select { font-family: var(--font-main); outline: none; }
+
+        body {
+            background-color: #2c3e50; /* Desktop background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* =========================================
+           MOBILE CONTAINER & APP LAYOUT
+           ========================================= */
+        .app-container {
+            width: 390px;
+            height: 844px;
+            background: var(--bg-base);
+            border-radius: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            overflow: hidden;
+            position: relative;
+            border: 8px solid #111;
+        }
+
+        /* Screen Transitions */
+        .screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-gradient);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            transform: translateX(20px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 1;
+        }
+        .screen::-webkit-scrollbar { display: none; }
+        
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+            z-index: 10;
+        }
+        .screen.with-nav { padding-bottom: 85px; } /* Space for bottom nav */
+
+        /* Shared Elements */
+        .status-bar {
+            display: flex; justify-content: space-between; padding: 15px 25px 5px;
+            font-size: 12px; font-weight: 600; color: var(--primary-dark);
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; color: var(--primary-dark);
+        }
+        .header-title { font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
+        .header-icon { font-size: 22px; cursor: pointer; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background 0.2s; }
+        .header-icon:active { background: rgba(0,0,0,0.05); }
+        
+        .btn-primary {
+            background-color: var(--primary-yellow); color: var(--primary-dark);
+            border: none; padding: 16px; border-radius: var(--border-radius-md);
+            font-size: 15px; font-weight: 600; width: 100%; cursor: pointer;
+            transition: all 0.2s; box-shadow: 0 4px 10px rgba(255, 183, 3, 0.3);
+        }
+        .btn-primary:active { transform: scale(0.97); background-color: var(--primary-yellow-hover); }
+        
+        .btn-secondary {
+            background-color: transparent; color: var(--primary-dark);
+            border: 2px solid var(--primary-dark); padding: 14px; border-radius: var(--border-radius-md);
+            font-size: 15px; font-weight: 600; width: 100%; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-secondary:active { background-color: rgba(15, 41, 66, 0.05); }
+
+        .section-title {
+            font-size: 14px; font-weight: 600; color: var(--primary-dark);
+            padding: 20px 20px 10px;
+        }
+
+        /* Inputs */
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 12px; color: var(--text-gray); margin-bottom: 5px; margin-left: 5px; font-weight: 500;}
+        .input-field {
+            width: 100%; padding: 15px; border-radius: var(--border-radius-md);
+            border: 1px solid rgba(0,0,0,0.1); background: var(--card-bg);
+            font-size: 14px; color: var(--primary-dark); transition: border 0.2s;
+        }
+        .input-field:focus { border-color: var(--primary-yellow); }
+
+        /* =========================================
+           SIDEBAR MENU
+           ========================================= */
+        .sidebar {
+            position: absolute; top: 0; left: -100%; width: 80%; height: 100%;
+            background: var(--card-bg); z-index: 500; transition: left 0.3s ease;
+            box-shadow: 5px 0 30px rgba(0,0,0,0.1); display: flex; flex-direction: column;
+        }
+        .sidebar.active { left: 0; }
+        .sidebar-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 41, 66, 0.5); z-index: 400; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .sidebar-header { padding: 40px 20px 20px; background: var(--bg-gradient); border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .sidebar-user { display: flex; align-items: center; gap: 15px; }
+        .avatar { width: 50px; height: 50px; border-radius: 50%; background: var(--primary-dark); color: white; display: flex; justify-content: center; align-items: center; font-size: 20px; font-weight: bold; }
+        .sidebar-menu { padding: 20px 0; flex: 1; overflow-y: auto;}
+        .menu-item {
+            display: flex; align-items: center; gap: 15px; padding: 15px 25px;
+            font-size: 14px; color: var(--primary-dark); font-weight: 500; cursor: pointer; transition: background 0.2s;
+        }
+        .menu-item:active { background: #f0f4f8; }
+        .menu-item span.icon { font-size: 20px; width: 25px; text-align: center; }
+        
+        /* =========================================
+           BOTTOM NAVIGATION
+           ========================================= */
+        .bottom-nav {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 80px;
+            background: var(--card-bg); display: flex; justify-content: space-around;
+            align-items: center; border-top: 1px solid rgba(0,0,0,0.05);
+            border-radius: 0 0 30px 30px; z-index: 100;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.03);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: var(--text-light); font-size: 10px; font-weight: 600; cursor: pointer;
+            transition: color 0.2s; width: 60px; padding: 10px 0;
+        }
+        .nav-item.active { color: var(--primary-dark); }
+        .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+
+        /* =========================================
+           SPECIFIC SCREENS
+           ========================================= */
+        
+        /* Auth Screens */
+        #screen-login, #screen-register { justify-content: center; padding: 0 25px; }
+        .auth-logo { text-align: center; margin-bottom: 30px; }
+        .auth-logo .icon { font-size: 50px; }
+        .auth-logo h1 { font-size: 24px; color: var(--primary-dark); margin-top: 10px; }
+        
+        /* Launcher */
+        #screen-launcher { justify-content: center; padding: 0 20px; }
+        .profile-card {
+            background: var(--card-bg); border-radius: var(--border-radius-lg);
+            padding: 20px; margin-bottom: 15px; display: flex; justify-content: space-between;
+            align-items: center; border: 2px solid transparent; cursor: pointer;
+            box-shadow: var(--shadow); transition: all 0.2s;
+        }
+        .profile-card:active { transform: scale(0.98); }
+        .profile-info h3 { font-size: 14px; color: var(--primary-dark); font-weight: 600; margin-bottom: 4px; }
+        .profile-info p { font-size: 11px; color: var(--text-gray); }
+        .profile-icon { font-size: 28px; }
+
+        /* Home */
+        .search-container { padding: 10px 20px; }
+        .search-bar {
+            background-color: var(--card-bg); border-radius: 20px; padding: 14px 18px;
+            display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow);
+            color: var(--text-gray); font-size: 13px; cursor: text; border: 1px solid rgba(0,0,0,0.02);
+        }
+        .categories { display: flex; gap: 10px; padding: 0 20px; overflow-x: auto; padding-bottom: 5px; }
+        .categories::-webkit-scrollbar { display: none; }
+        .category-pill {
+            background-color: var(--card-bg); color: var(--primary-dark);
+            padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 500;
+            white-space: nowrap; box-shadow: var(--shadow); cursor: pointer; border: 1px solid rgba(0,0,0,0.03);
+        }
+        .category-pill.active { background-color: var(--primary-yellow); border-color: var(--primary-yellow); font-weight: 600; }
+
+        .alert-card {
+            margin: 10px 20px; padding: 12px 15px; border-radius: var(--border-radius-md);
+            display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500;
+            background-color: #fff3f3; color: var(--alert-red); border-left: 4px solid var(--alert-red);
+        }
+        .alert-card.flood { background-color: #f0f8ff; color: var(--alert-blue); border-left-color: var(--alert-blue); }
+
+        .dest-card {
+            background-color: var(--card-bg); border-radius: var(--border-radius-md);
+            padding: 15px; margin: 0 20px 10px; display: flex; align-items: center; gap: 15px;
+            box-shadow: var(--shadow); cursor: pointer; border: 1px solid rgba(0,0,0,0.03);
+        }
+        .dest-icon { width: 45px; height: 45px; border-radius: 12px; background-color: #f4f6f8; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+        .dest-info h4 { font-size: 14px; color: var(--primary-dark); font-weight: 600; margin-bottom: 2px; }
+        .dest-info p { font-size: 11px; color: var(--text-gray); }
+
+        /* Routes */
+        .route-card {
+            background-color: var(--card-bg); border-radius: var(--border-radius-lg);
+            padding: 20px; margin: 10px 20px; box-shadow: var(--shadow); cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.03); position: relative;
+        }
+        .route-card::before {
+            content: ''; position: absolute; left: 0; top: 20px; bottom: 20px; width: 6px;
+            background-color: var(--primary-yellow); border-radius: 0 6px 6px 0;
+        }
+        .route-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .route-code { font-size: 20px; font-weight: 700; color: var(--primary-dark); }
+        .route-type { font-size: 10px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #eef2f5; color: var(--text-gray); }
+        .route-type.modern { background: #e6f4ea; color: var(--success-green); }
+        .route-details { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-gray); border-top: 1px dashed #e0e0e0; padding-top: 12px; }
+
+        /* Active Trip */
+        #screen-trip { padding-bottom: 0; background: #eef2f5; }
+        .map-area {
+            height: 45%; background-color: #dce3e8; position: relative;
+            background-image: linear-gradient(#c8d3dc 2px, transparent 2px), linear-gradient(90deg, #c8d3dc 2px, transparent 2px);
+            background-size: 40px 40px;
+        }
+        .map-route-line { position: absolute; top: 20%; left: 10%; width: 80%; height: 4px; background: var(--primary-yellow); border-radius: 2px; transform: rotate(15deg); }
+        .map-marker-start { position: absolute; top: 20%; left: 10%; width: 16px; height: 16px; background: var(--primary-dark); border: 3px solid white; border-radius: 50%; transform: translate(-50%, -50%); }
+        .map-marker-end { position: absolute; top: 45%; left: 85%; width: 20px; height: 20px; background: var(--alert-red); border: 3px solid white; border-radius: 50%; transform: translate(-50%, -50%); }
+        
+        .geofence-alert {
+            position: absolute; top: 20px; left: 20px; right: 20px; background: var(--alert-red); color: white; 
+            padding: 12px 15px; border-radius: var(--border-radius-md); font-size: 12px; font-weight: 600;
+            display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 15px rgba(217, 83, 79, 0.4);
+            animation: pulse 2s infinite; z-index: 20;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+
+        .trip-directions {
+            background: var(--card-bg); height: 55%; border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            padding: 25px 20px; position: relative; z-index: 10; margin-top: -20px;
+            box-shadow: 0 -10px 20px rgba(0,0,0,0.05); overflow-y: auto;
+        }
+        .step { display: flex; gap: 15px; margin-bottom: 20px; position: relative; }
+        .step-icon { width: 30px; height: 30px; border-radius: 50%; background: #f0f4f8; display: flex; justify-content: center; align-items: center; font-size: 14px; z-index: 2; border: 2px solid white; }
+        .step-icon.active { background: var(--primary-yellow); }
+        .step-content h4 { font-size: 14px; color: var(--primary-dark); margin-bottom: 4px; }
+        .step-content p { font-size: 12px; color: var(--text-gray); }
+
+        .fab-container { position: absolute; right: 20px; bottom: 180px; display: flex; flex-direction: column; gap: 15px; z-index: 50; }
+        .fab {
+            width: 65px; height: 65px; border-radius: 50%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; border: none; cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2); transition: transform 0.1s;
+        }
+        .fab:active { transform: scale(0.9); }
+        .fab-para { background-color: var(--alert-red); color: white; }
+        .fab-plete { background-color: var(--primary-dark); color: white; }
+        .fab span:first-child { font-size: 22px; margin-bottom: -2px; }
+        .fab span:last-child { font-size: 10px; font-weight: 700; letter-spacing: 0.5px;}
+
+        /* Report Screen */
+        .report-form { padding: 0 20px; }
+        .report-type-selector { display: flex; gap: 10px; margin-bottom: 15px; }
+        .report-btn { flex: 1; padding: 15px; border-radius: var(--border-radius-md); border: 1px solid #ccc; background: white; cursor: pointer; font-weight: 600; color: var(--text-gray); }
+        .report-btn.active { border-color: var(--alert-red); background: #fff3f3; color: var(--alert-red); }
+        
+        /* Profile Screen */
+        .profile-header { text-align: center; padding: 30px 20px; }
+        .profile-header .avatar { width: 80px; height: 80px; margin: 0 auto 15px; font-size: 30px; }
+        .profile-header h2 { color: var(--primary-dark); font-size: 20px; }
+        .profile-header p { color: var(--text-gray); font-size: 12px; }
+        .settings-list { padding: 0 20px; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: white; border-radius: var(--border-radius-md); margin-bottom: 10px; box-shadow: var(--shadow); cursor: pointer; }
+        .setting-item span { font-size: 14px; font-weight: 500; color: var(--primary-dark); }
+        .toggle-switch { width: 44px; height: 24px; background: #ccc; border-radius: 12px; position: relative; transition: background 0.3s; }
+        .toggle-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: left 0.3s; }
+        .toggle-switch.on { background: var(--success-green); }
+        .toggle-switch.on::after { left: 22px; }
+
+        /* =========================================
+           MODALS & TOASTS
+           ========================================= */
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 41, 66, 0.6); z-index: 200; display: flex;
+            align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            backdrop-filter: blur(2px);
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .bottom-sheet {
+            background: var(--card-bg); width: 100%; border-radius: 30px 30px 0 0;
+            padding: 25px 20px; transform: translateY(100%); transition: transform 0.3s;
+        }
+        .modal-overlay.active .bottom-sheet { transform: translateY(0); }
+        .modal-handle { width: 40px; height: 5px; background: #e0e0e0; border-radius: 3px; margin: 0 auto 20px; }
+        
+        .passenger-option {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px; border: 1px solid #e0e0e0; border-radius: var(--border-radius-md);
+            margin-bottom: 10px; cursor: pointer; transition: all 0.2s;
+        }
+        .passenger-option.selected { border-color: var(--primary-yellow); background: #fffcf0; }
+
+        #toast {
+            position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: var(--primary-dark); color: white; padding: 12px 24px; border-radius: 30px;
+            font-size: 13px; font-weight: 500; opacity: 0; transition: all 0.3s; z-index: 1000;
+            pointer-events: none; white-space: nowrap; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- ==============================================
+             SIDEBAR MENU
+             ============================================== -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="avatar">JD</div>
+                    <div>
+                        <h3 style="font-size: 16px; color: var(--primary-dark);">Juan Dela Cruz</h3>
+                        <p style="font-size: 12px; color: var(--text-gray);">Domestic Tourist</p>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item" onclick="closeSidebar(); goTo('screen-profile');">
+                    <span class="icon">👤</span> My Profile
+                </div>
+                <div class="menu-item" onclick="showToast('Offline Maps Downloaded'); closeSidebar();">
+                    <span class="icon">📥</span> Offline Maps & Cache
+                </div>
+                <div class="menu-item" onclick="showToast('Audio Phrases Library'); closeSidebar();">
+                    <span class="icon">🔊</span> Audio Phrases
+                </div>
+                <div class="menu-item" onclick="showToast('Settings opened'); closeSidebar();">
+                    <span class="icon">⚙️</span> Settings
+                </div>
+                <div class="menu-item" onclick="logout();">
+                    <span class="icon">🚪</span> Log Out
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             SCREEN 1: LOGIN
+             ============================================== -->
+        <div id="screen-login" class="screen">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            
+            <div class="auth-logo">
+                <div class="icon">🚐</div>
+                <h1>LAKBAI CEBU</h1>
+                <p style="font-size: 12px; color: var(--text-gray);">Welcome back, traveler!</p>
+            </div>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" class="input-field" placeholder="juan@example.com" value="juan@example.com">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" class="input-field" placeholder="••••••••" value="password123">
+            </div>
+
+            <button class="btn-primary" style="margin-top: 15px;" onclick="goTo('screen-launcher')">Log In</button>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <p style="font-size: 12px; color: var(--text-gray);">Don't have an account?</p>
+                <button class="btn-secondary" style="margin-top: 10px;" onclick="goTo('screen-register')">Register</button>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             SCREEN 1.5: REGISTER
+             ============================================== -->
+        <div id="screen-register" class="screen">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="header">
+                <div class="header-icon" onclick="goTo('screen-login')">←</div>
+                <div class="header-title">Create Account</div>
+                <div class="header-icon"></div>
+            </div>
+            
+            <div style="padding: 0 25px;">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" class="input-field" placeholder="Juan Dela Cruz">
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" class="input-field" placeholder="juan@example.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" class="input-field" placeholder="Create a password">
+                </div>
+                <button class="btn-primary" style="margin-top: 15px;" onclick="goTo('screen-launcher')">Sign Up</button>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             SCREEN 2: LAUNCHER (PROFILE SELECT) - NOW THE STARTING SCREEN
+             ============================================== -->
+        <div id="screen-launcher" class="screen active">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            
+            <div style="text-align: center; margin-top: 40px; margin-bottom: 30px;">
+                <div style="font-size: 60px; margin-bottom: 10px;">🚐</div>
+                <h1 style="color: var(--primary-dark); font-size: 24px; letter-spacing: 1px;">LAKBAI CEBU</h1>
+                <p style="color: var(--text-gray); font-size: 12px; margin-top: 5px;">Ride every Cebu jeepney like a local.</p>
+            </div>
+
+            <div class="section-title">Select Your Traveler Profile</div>
+            
+            <div class="profile-card" onclick="goTo('screen-home')">
+                <div class="profile-info">
+                    <h3>International Tourist</h3>
+                    <p>Standard LTFRB regular rates</p>
+                </div>
+                <div class="profile-icon">🌍</div>
+            </div>
+
+            <div class="profile-card" onclick="goTo('screen-home')">
+                <div class="profile-info">
+                    <h3>Domestic Tourist</h3>
+                    <p>Eligible for Student / Senior / PWD discounts</p>
+                </div>
+                <div class="profile-icon">🇵🇭</div>
+            </div>
+
+            <div style="margin-top: auto; padding: 20px;">
+                <button class="btn-primary" onclick="goTo('screen-home')">Continue as Guest</button>
+                <p style="text-align: center; font-size: 12px; color: var(--text-gray); margin-top: 15px;">
+                    Have an account? <a href="#" onclick="goTo('screen-login')" style="color: var(--primary-dark); font-weight: 600; text-decoration: none;">Log In</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             SCREEN 3: HOME (Removed top right profile icon)
+             ============================================== -->
+        <div id="screen-home" class="screen with-nav">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="header">
+                <div class="header-icon" onclick="toggleSidebar()">☰</div>
+                <div class="header-title">LAKBAI CEBU</div>
+                <div class="header-icon"></div> <!-- Empty for spacing -->
+            </div>
+
+            <!-- Search -->
+            <div class="search-container" onclick="goTo('screen-routes')">
+                <div class="search-bar">
+                    <span>🔍</span>
+                    <span>Search landmark or place...</span>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="section-title">Browse Categories</div>
+            <div class="categories">
+                <div class="category-pill active" onclick="goTo('screen-routes')">Historical</div>
+                <div class="category-pill" onclick="goTo('screen-routes')">Malls</div>
+                <div class="category-pill" onclick="goTo('screen-routes')">Beaches</div>
+                <div class="category-pill" onclick="goTo('screen-routes')">Port</div>
+            </div>
+
+            <!-- Community Alerts -->
+            <div class="alert-card">
+                <span>⚠️</span> Colon St: Heavy Traffic
+            </div>
+            <div class="alert-card flood">
+                <span>🌊</span> Downtown: Flood Advisory
+            </div>
+
+            <!-- Popular -->
+            <div class="section-title">Popular Destinations</div>
+            <div class="dest-card" onclick="goTo('screen-routes')">
+                <div class="dest-icon">✝️</div>
+                <div class="dest-info"><h4>Magellan's Cross</h4><p>Historical</p></div>
+            </div>
+            <div class="dest-card" onclick="goTo('screen-routes')">
+                <div class="dest-icon">🏢</div>
+                <div class="dest-info"><h4>Cebu IT Park</h4><p>Malls & Dining</p></div>
+            </div>
+            <div class="dest-card" onclick="goTo('screen-routes')">
+                <div class="dest-icon">✈️</div>
+                <div class="dest-info"><h4>Mactan-Cebu Airport</h4><p>Terminals</p></div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             SCREEN 4: ROUTE RESULTS
+             ============================================== -->
+        <div id="screen-routes" class="screen">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="header">
+                <div class="header-icon" onclick="goTo('screen-home')">←</div>
+                <div class="header-title">Available Routes</div>
+                <div class="header-icon"></div>
+            </div>
+
+            <div style="padding: 0 20px 10px;">
+                <p style="font-size: 12px; color: var(--text-gray);">Going to: <strong style="color: var(--primary-dark);">Magellan's Cross</strong></p>
+            </div>
+
+            <div class="route-card" onclick="openFareModal()">
+                <div class="route-header">
+                    <div>
+                        <div class="route-code">04L</div>
+                        <div style="font-size: 11px; color: var(--text-gray);">Lahug - Colon</div>
+                    </div>
+                    <div class="route-type">Traditional Jeepney</div>
+                </div>
+                <div class="route-details">
+                    <span>⏱️ 15 min</span>
+                    <span>📍 Walk 200m</span>
+                    <span style="font-weight: 600; color: var(--primary-dark);">₱13.00</span>
+                </div>
+            </div>
+
+            <div class="route-card" onclick="openFareModal()">
+                <div class="route-header">
+                    <div>
+                        <div class="route-code">17B</div>
+                        <div style="font-size: 11px; color: var(--text-gray);">Carbon - SM City</div>
+                    </div>
+                    <div class="route-type modern">Modern PUV</div>
+                </div>
+                <div class="route-details">
+                    <span>⏱️ 22 min</span>
+                    <span>📍 1 Transfer</span>
+                    <span style="font-weight: 600; color: var(--primary-dark);">₱15.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             SCREEN 5: ACTIVE TRIP
+             ============================================== -->
+        <div id="screen-trip" class="screen">
+            <div class="map-area">
+                <div class="geofence-alert">
+                    <span>📍</span> Approaching Drop-off: 500m
+                </div>
+                <div class="map-route-line"></div>
+                <div class="map-marker-start"></div>
+                <div class="map-marker-end"></div>
+            </div>
+
+            <!-- Floating Audio Buttons -->
+            <div class="fab-container">
+                <button class="fab fab-para" onclick="playAudio('Para po!')">
+                    <span>🛑</span><span>PARA</span>
+                </button>
+                <button class="fab fab-plete" onclick="playAudio('Plete po.')">
+                    <span>💵</span><span>PLETE</span>
+                </button>
+            </div>
+
+            <div class="trip-directions">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="font-size: 18px; color: var(--primary-dark);">Route 04L</h2>
+                    <span style="font-size: 12px; background: #eef2f5; padding: 4px 10px; border-radius: 10px; color: var(--text-gray);">Live GPS Active</span>
+                </div>
+
+                <div class="step">
+                    <div class="step-icon active">🚶</div>
+                    <div class="step-content"><h4>Walk to boarding point</h4><p>Walk 200m towards the yellow waiting shed.</p></div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">🚐</div>
+                    <div class="step-content"><h4>Board Jeepney 04L</h4><p>Look for the signboard "Colon". Hand fare to driver.</p></div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">📍</div>
+                    <div class="step-content"><h4>Drop-off at Magellan's Cross</h4><p>Press the PARA button when you see the monument.</p></div>
+                </div>
+
+                <button class="btn-primary" style="margin-top: 10px; background-color: var(--alert-red); color: white; box-shadow: none;" onclick="endTrip()">End Trip</button>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             SCREEN 6: COMMUNITY REPORT
+             ============================================== -->
+        <div id="screen-report" class="screen with-nav">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="header">
+                <div class="header-icon"></div>
+                <div class="header-title">Community Report</div>
+                <div class="header-icon"></div>
+            </div>
+
+            <div class="report-form">
+                <p style="font-size: 12px; color: var(--text-gray); margin-bottom: 20px;">Help fellow travelers by reporting real-time road conditions.</p>
+                
+                <label style="font-size: 13px; font-weight: 600; color: var(--primary-dark); display: block; margin-bottom: 10px;">What are you reporting?</label>
+                <div class="report-type-selector">
+                    <button class="report-btn active" id="btn-traffic" onclick="selectReportType('traffic')">🚗 Traffic</button>
+                    <button class="report-btn" id="btn-flood" onclick="selectReportType('flood')">🌊 Flood</button>
+                    <button class="report-btn" id="btn-closure" onclick="selectReportType('closure')">🚧 Closure</button>
+                </div>
+
+                <div class="input-group" style="margin-top: 20px;">
+                    <label>Location / Street</label>
+                    <input type="text" class="input-field" placeholder="e.g., Colon St, near Gaisano">
+                </div>
+                
+                <div class="input-group">
+                    <label>Additional Details (Optional)</label>
+                    <textarea class="input-field" rows="3" placeholder="Heavy bumper-to-bumper traffic..."></textarea>
+                </div>
+
+                <button class="btn-primary" style="margin-top: 10px;" onclick="submitReport()">Submit Report</button>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             SCREEN 7: PROFILE
+             ============================================== -->
+        <div id="screen-profile" class="screen with-nav">
+            <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="header">
+                <div class="header-icon" onclick="toggleSidebar()">☰</div>
+                <div class="header-title">My Profile</div>
+                <div class="header-icon"></div>
+            </div>
+
+            <div class="profile-header">
+                <div class="avatar">JD</div>
+                <h2>Juan Dela Cruz</h2>
+                <p>Domestic Tourist (Student)</p>
+            </div>
+
+            <div class="settings-list">
+                <div class="setting-item" onclick="toggleOfflineMode(this)">
+                    <span>Offline Maps & Route Caching</span>
+                    <div class="toggle-switch" id="offline-toggle"></div>
+                </div>
+                <div class="setting-item" onclick="showToast('Opening History...')">
+                    <span>Trip History</span>
+                    <span style="color: var(--text-light);">></span>
+                </div>
+                <div class="setting-item" onclick="showToast('Opening Saved Places...')">
+                    <span>Saved Places</span>
+                    <span style="color: var(--text-light);">></span>
+                </div>
+                <div class="setting-item" onclick="showToast('Opening Payment Methods...')">
+                    <span>Payment Methods</span>
+                    <span style="color: var(--text-light);">></span>
+                </div>
+                <div class="setting-item" onclick="logout()" style="margin-top: 20px; justify-content: center; border: 1px solid var(--alert-red); color: var(--alert-red);">
+                    <span style="color: var(--alert-red);">Log Out</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             BOTTOM NAVIGATION BAR
+             ============================================== -->
+        <div class="bottom-nav" id="bottomNav" style="display: none;">
+            <div class="nav-item active" onclick="navTo('screen-home', this)">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Home
+            </div>
+            <div class="nav-item" onclick="navTo('screen-trip', this)">
+                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                Trip
+            </div>
+            <div class="nav-item" onclick="navTo('screen-report', this)">
+                <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                Report
+            </div>
+            <div class="nav-item" onclick="navTo('screen-profile', this)">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                Profile
+            </div>
+        </div>
+
+        <!-- ==============================================
+             MODAL: FARE CALCULATOR
+             ============================================== -->
+        <div class="modal-overlay" id="fareModal">
+            <div class="bottom-sheet">
+                <div class="modal-handle"></div>
+                <h2 style="font-size: 18px; color: var(--primary-dark); margin-bottom: 5px;">Confirm Trip</h2>
+                <p style="font-size: 12px; color: var(--text-gray); margin-bottom: 20px;">Select passenger category for LTFRB fare.</p>
+
+                <div class="passenger-option selected" onclick="selectPassenger(this, '13.00')">
+                    <span style="font-size: 14px; font-weight: 500; color: var(--primary-dark);">Regular Adult</span>
+                    <span style="font-size: 14px; font-weight: 600;">₱13.00</span>
+                </div>
+                <div class="passenger-option" onclick="selectPassenger(this, '10.40')">
+                    <span style="font-size: 14px; font-weight: 500; color: var(--primary-dark);">Student (20% Off)</span>
+                    <span style="font-size: 14px; font-weight: 600;">₱10.40</span>
+                </div>
+                <div class="passenger-option" onclick="selectPassenger(this, '10.40')">
+                    <span style="font-size: 14px; font-weight: 500; color: var(--primary-dark);">Senior Citizen / PWD</span>
+                    <span style="font-size: 14px; font-weight: 600;">₱10.40</span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin: 25px 0 15px;">
+                    <span style="font-size: 14px; color: var(--text-gray);">Total Fare:</span>
+                    <span style="font-size: 24px; font-weight: 700; color: var(--primary-dark);" id="totalFare">₱13.00</span>
+                </div>
+
+                <button class="btn-primary" onclick="startTrip()">Start Navigation</button>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast">Notification</div>
+
+    </div>
+
+    <!-- ==============================================
+         JAVASCRIPT LOGIC
+         ============================================== -->
+    <script>
+        // --- Navigation & UI State ---
+        const screens = document.querySelectorAll('.screen');
+        const bottomNav = document.getElementById('bottomNav');
+        const navItems = document.querySelectorAll('.nav-item');
+        
+        // Screens that should display the bottom navigation
+        const screensWithNav = ['screen-home', 'screen-report', 'screen-profile'];
+
+        function goTo(screenId) {
+            screens.forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            // Show/Hide bottom nav based on screen
+            if (screensWithNav.includes(screenId)) {
+                bottomNav.style.display = 'flex';
+                // Update active nav icon
+                navItems.forEach(item => item.classList.remove('active'));
+                const index = screensWithNav.indexOf(screenId);
+                if(index !== -1) navItems[index].classList.add('active');
+            } else {
+                bottomNav.style.display = 'none';
+            }
+        }
+
+        function navTo(screenId, element) {
+            goTo(screenId);
+            navItems.forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // --- Sidebar Logic ---
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+        
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+
+        // --- Modal Logic --- asd
+        function openFareModal() {
+            document.getElementById('fareModal').classList.add('active');
+        }
+
+        function selectPassenger(element, price) {
+            document.querySelectorAll('.passenger-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('totalFare').innerText = '₱' + price;
+        }
+
+        // --- Trip Logic ---
+        function startTrip() {
+            document.getElementById('fareModal').classList.remove('active');
+            goTo('screen-trip');
+        }
+
+        function endTrip() {
+            goTo('screen-home');
+            showToast('Trip Completed. Thank you!');
+        }
+
+        function playAudio(text) {
+            showToast(`Playing audio: "${text}"`);
+        }
+
+        // --- Reporting Logic ---
+        function selectReportType(type) {
+            document.querySelectorAll('.report-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function submitReport() {
+            showToast('Report submitted successfully!');
+            setTimeout(() => { goTo('screen-home'); }, 2000);
+        }
+
+        // --- Profile Logic ---
+        function toggleOfflineMode(element) {
+            const toggle = document.getElementById('offline-toggle');
+            toggle.classList.toggle('on');
+            if(toggle.classList.contains('on')) {
+                showToast('Offline maps cached locally');
+            } else {
+                showToast('Offline mode disabled');
+            }
+        }
+
+        // --- Auth Logic ---
+        function logout() {
+            closeSidebar();
+            goTo('screen-login');
+            showToast('Logged out successfully');
+        }
+
+        // --- Toast Notifications ---
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
